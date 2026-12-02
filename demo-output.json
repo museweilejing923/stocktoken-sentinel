@@ -1,0 +1,64 @@
+{
+  "network": "chain-31337",
+  "chain_id": 31337,
+  "user": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "contracts": {
+    "MockSPY": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "MockFUSD": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "MockOracle": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "SentinelVault": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "RiskEngine": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
+  },
+  "txs": {
+    "spy_faucet": "a259d39323987cf508c2d53472cd86254d0735ced23999f3dc8bbf03125ab4f6",
+    "fusd_faucet": "1e47be62656db2b0724761a6a8300dc88f48d27b09bc74304afd5262e7351a06",
+    "spy_approve": "6ba83bd9dad5eed4eace9ff313f149b63b1e059261ff45225010554322d11aee",
+    "fusd_approve": "eb41d6b8f1699dc1ef9760e2cd43f6dc0bdbc80e13f1f37da1e5f016b228296f",
+    "deposit": "ea8e10c4feda80a59f23468edf1a537a875b65fa4cf2a635d52df2ed1c3f2f66",
+    "borrow": "9e469c93f3443d74c34a8854741b7b33e6267edbad13f86422f4c34d15285905",
+    "fund_reserve": "8c266d95804570b35fa4f07b0a87348ab77cc0555d11409e7503a8b749938618",
+    "simulate_off_hours": "0dc72551e2ccf955661971fb6593b3233310cd4c2b1ba525a7228c1c784a494a",
+    "check_and_protect": "35785f4f3385635d6ba2fbe97232ca1240f7edf24a8834ec117eb755cce0a92a"
+  },
+  "timeline": [
+    {
+      "stage": "before_shock",
+      "risk": {
+        "health_factor": 1.1428571428571428,
+        "premium_bps": 0,
+        "liquidation_distance_bps": 1250,
+        "liquidation_price_usd": 612.5,
+        "market_open": true,
+        "level": "WARNING"
+      }
+    },
+    {
+      "stage": "after_shock",
+      "risk": {
+        "health_factor": 1.0285714285714285,
+        "premium_bps": -1000,
+        "liquidation_distance_bps": 277,
+        "liquidation_price_usd": 612.5,
+        "market_open": false,
+        "level": "CRITICAL"
+      }
+    },
+    {
+      "stage": "after_protection",
+      "risk": {
+        "health_factor": 1.3,
+        "premium_bps": -1000,
+        "liquidation_distance_bps": 2307,
+        "liquidation_price_usd": 484.61538461538464,
+        "market_open": false,
+        "level": "CRITICAL"
+      }
+    }
+  ],
+  "final_position": {
+    "collateral_spy": 126.38888888888889,
+    "debt_fusd": 49000.0,
+    "spy_reserve": 23.61111111111111,
+    "fusd_reserve": 20000.0
+  }
+}

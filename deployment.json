@@ -1,0 +1,23 @@
+{
+  "network": "chain-31337",
+  "chain_id": 31337,
+  "rpc": "http://127.0.0.1:8545",
+  "explorer": "",
+  "deployer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+  "contracts": {
+    "MockSPY": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+    "MockFUSD": "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",
+    "MockOracle": "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0",
+    "SentinelVault": "0xCf7Ed3AccA5a467e9e704C703E8D87F634fB0Fc9",
+    "RiskEngine": "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
+  },
+  "deploy_txs": {
+    "MockSPY": "2152eed1d606ac5eaac3a6ee413716ed2e2f4a1572fa83d69b0b087d1baf7288",
+    "MockFUSD": "b96be685185a51b0a10bc56177015e353e9c36704ff249caa3624a38f16d2f79",
+    "MockOracle": "6b4765bb0c29798fa4c9968b5ee7b11f64fbd760fe987419f51da6b7e6bdd707",
+    "SentinelVault": "272b8cdda84d914ca8469698f7526eb88e35e1b353f848459dc9f16fcd6c0783",
+    "RiskEngine": "1a5bb311c563827fe4e0509152a9d5ac402cb351dfb153361a2ef86e44ea583a",
+    "setRiskEngine": "8be039561e97ff54916e091cb9e70b3bb9bf27758668d3136ec40fbbdb9d0d33",
+    "seedLiquidity": "4d927991945f5e6dfdf9bb9699a90b68adf2be09255c459aefa2791bc6a492d5"
+  }
+}

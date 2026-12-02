@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockToken Sentinel — Risk Dashboard</title>
+<style>
+  :root { --bg:#0b0f14; --card:#121922; --line:#1f2a38; --text:#e8eef4; --muted:#8fa3b5;
+          --green:#2fbf71; --amber:#f5a623; --red:#e5484d; --accent:#4da3ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:ui-sans-system,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { padding:20px 28px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+  header h1 { font-size:20px; margin:0; }
+  header .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+  .badge { padding:4px 10px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid var(--line); }
+  .badge.open { color:var(--green); } .badge.closed { color:var(--amber); }
+  main { padding:22px 28px; display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .card h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 12px; }
+  .big { font-size:38px; font-weight:700; line-height:1.1; }
+  .row { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed var(--line); font-size:14px; }
+  .row:last-child { border-bottom:none; } .row span:first-child { color:var(--muted); }
+  .gauge { height:12px; background:#0d141d; border-radius:999px; overflow:hidden; margin:12px 0 6px; border:1px solid var(--line); }
+  .gauge > div { height:100%; transition:width .6s ease; }
+  .scale { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); }
+  .level-SAFE { color:var(--green); } .level-WARNING { color:var(--amber); } .level-CRITICAL { color:var(--red); }
+  .decision { margin-top:12px; padding:10px 12px; border-radius:10px; background:#0d141d; border:1px solid var(--line); font-size:13px; }
+  ul.events { list-style:none; margin:0; padding:0; font-size:13px; }
+  ul.events li { padding:9px 0; border-bottom:1px dashed var(--line); }
+  ul.events li:last-child { border-bottom:none; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; word-break:break-all; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  footer { padding:14px 28px; color:var(--muted); font-size:12px; border-top:1px solid var(--line); }
+  .full { grid-column:1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>StockToken Sentinel</h1>
+    <div class="sub">AI risk agent for tokenized-stock lending on Robinhood Chain · <span id="network">loading…</span></div>
+  </div>
+  <div>
+    <span class="badge" id="market-badge">market: …</span>
+    <span class="badge" id="updated-badge">updated: …</span>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Position health factor</h2>
+    <div class="big" id="hf">—</div>
+    <div class="gauge"><div id="hf-bar" style="width:0%"></div></div>
+    <div class="scale"><span>1.00 liquidation</span><span>1.05 protect</span><span>1.20 warn</span><span>1.30 target</span><span>2.00+</span></div>
+    <div class="row"><span>Risk level</span><strong id="level">—</strong></div>
+    <div class="row"><span>Liquidation price</span><span id="liq-price">—</span></div>
+    <div class="row"><span>Distance to liquidation</span><span id="liq-dist">—</span></div>
+    <div class="decision" id="decision">Waiting for agent…</div>
+  </section>
+
+  <section class="card">
+    <h2>Off-hours premium vs last close</h2>
+    <div class="big" id="premium">—</div>
+    <div class="gauge"><div id="premium-bar" style="width:50%"></div></div>
+    <div class="scale"><span>-10%</span><span>-3% warn</span><span>0%</span><span>+3% warn</span><span>+10%</span></div>
+    <div class="row"><span>SPY token price (24/7)</span><span id="spy-price">—</span></div>
+    <div class="row"><span>Underlying last close</span><span id="last-close">—</span></div>
+    <div class="row"><span>US market</span><span id="market-state">—</span></div>
+    <div class="decision">Stock Tokens trade around the clock; the underlying does not. Sentinel treats a growing off-hours discount as an early warning, before it becomes a liquidation.</div>
+  </section>
+
+  <section class="card">
+    <h2>Position &amp; protection reserve</h2>
+    <div class="row"><span>Collateral (mSPY)</span><span id="collateral">—</span></div>
+    <div class="row"><span>Debt (mFUSD)</span><span id="debt">—</span></div>
+    <div class="row"><span>Reserve: mSPY top-up</span><span id="spy-reserve">—</span></div>
+    <div class="row"><span>Reserve: mFUSD repay</span><span id="fusd-reserve">—</span></div>
+    <div class="row"><span>Wallet</span><span class="mono" id="wallet">—</span></div>
+    <div class="decision">The reserve is pre-funded by the position owner. Only the RiskEngine can spend it, and only to defend that same position.</div>
+  </section>
+
+  <section class="card full">
+    <h2>Alert &amp; protection feed</h2>
+    <ul class="events" id="events"><li>Waiting for events…</li></ul>
+  </section>
+
+  <section class="card full">
+    <h2>Contracts</h2>
+    <div id="contracts"></div>
+  </section>
+</main>
+<footer>Testnet prototype. Mock tokens only — no real assets. Data: sentinel agent JSON API (http://127.0.0.1:8787/api/status), refreshed every 5s.</footer>
+
+<script>
+const API = "http://127.0.0.1:8787/api/status";
+const $ = id => document.getElementById(id);
+const fmt = (n, d=2) => n == null ? "—" : Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+function hfColor(hf){ if(hf==null) return "#8fa3b5"; if(hf<1.05) return "var(--red)"; if(hf<1.2) return "var(--amber)"; return "var(--green)"; }
+
+function render(s){
+  const p = (s.positions||[])[0]; if(!p) return;
+  $("network").textContent = `${s.network} · chain ${s.chain_id}`;
+  $("updated-badge").textContent = "updated: " + new Date(s.updated_at*1000).toLocaleTimeString();
+  const mb = $("market-badge");
+  mb.textContent = p.market_open ? "US market: OPEN" : "US market: CLOSED (off-hours)";
+  mb.className = "badge " + (p.market_open ? "open" : "closed");
+
+  const hf = p.health_factor;
+  $("hf").textContent = hf==null ? "∞" : fmt(hf,3);
+  $("hf").style.color = hfColor(hf);
+  $("hf-bar").style.width = Math.min(100, Math.max(0, ((hf||2)-1)/1*100)) + "%";
+  $("hf-bar").style.background = hfColor(hf);
+  const lvl = $("level"); lvl.textContent = p.level; lvl.className = "level-"+p.level;
+  $("liq-price").textContent = "$" + fmt(p.liquidation_price_usd);
+  $("liq-dist").textContent = fmt(p.liquidation_distance_bps/100) + "%";
+  $("decision").textContent = "Agent decision: " + p.decision;
+
+  const prem = p.premium_bps/100;
+  $("premium").textContent = (prem>0?"+":"") + fmt(prem) + "%";
+  $("premium").style.color = Math.abs(prem)>=8 ? "var(--red)" : Math.abs(prem)>=3 ? "var(--amber)" : "var(--green)";
+  $("premium-bar").style.width = Math.min(100, Math.max(0, (prem+10)/20*100)) + "%";
+  $("premium-bar").style.background = $("premium").style.color;
+  $("spy-price").textContent = "$" + fmt(p.spy_price_usd);
+  $("last-close").textContent = "$" + fmt(p.last_close_usd);
+  $("market-state").textContent = p.market_open ? "Regular session" : "Closed — token trades on last close anchor";
+
+  $("collateral").textContent = fmt(p.collateral_spy,4);
+  $("debt").textContent = fmt(p.debt_fusd);
+  $("spy-reserve").textContent = fmt(p.spy_reserve,4);
+  $("fusd-reserve").textContent = fmt(p.fusd_reserve);
+  $("wallet").textContent = p.user;
+
+  const ev = $("events");
+  if(s.events && s.events.length){
+    ev.innerHTML = s.events.slice().reverse().map(e=>{
+      const detail = e.event==="AlertRaised"
+        ? `HF ${fmt(e.healthFactor,3)} · premium ${e.premiumBps} bps · liq distance ${e.liquidationDistanceBps} bps`
+        : `topped up ${fmt(e.collateralToppedUp,4)} mSPY · repaid ${fmt(e.debtRepaid)} mFUSD · new HF ${fmt(e.newHealthFactor,3)}`;
+      return `<li><strong class="${e.event==="AlertRaised"?"level-CRITICAL":"level-SAFE"}">${e.event}</strong> · block ${e.block}<br>${detail}<br><span class="mono">tx ${e.tx}</span></li>`;
+    }).join("");
+  } else ev.innerHTML = "<li>No alerts yet. Run the demo to trigger an off-hours shock.</li>";
+
+  const explorer = s.chain_id===46630 ? "https://explorer.testnet.chain.robinhood.com/address/" : "";
+  $("contracts").innerHTML = Object.entries(s.contracts||{}).map(([n,a])=>
+    `<div class="row"><span>${n}</span><span class="mono">${explorer?`<a href="${explorer}${a}" target="_blank">${a}</a>`:a}</span></div>`).join("");
+}
+
+async function tick(){
+  try { const r = await fetch(API); render(await r.json()); }
+  catch(e){ $("decision").textContent = "Agent API unreachable — start: .venv/bin/python agent/sentinel_agent.py"; }
+}
+tick(); setInterval(tick, 5000);
+</script>
+</body>
+</html>
